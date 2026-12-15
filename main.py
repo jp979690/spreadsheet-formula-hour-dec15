@@ -1,50 +1,41 @@
 #!/usr/bin/env python3
-"""One spreadsheet formula that saves an hour of list cleaning.
+"""Deliver a one-formula Sheets guide as /output/entry.txt.
 
-The entry text names a Google Sheets formula that turns a
-messy pasted email column into a clean, deduplicated, sorted
-list in one spill, with a tiny example table, a when-to-use
-line and an error checklist. Inside the 1000-character gate.
+The guide's formula collapses a dirty signup column into a
+sorted, unique, lower-case address list. A worked mini
+table, the moment to reach for it, and the traps that bite
+complete the piece, all inside a thousand characters.
 """
 
-import os
+from pathlib import Path
 
-LIMIT = 1000  # the competition gate, in characters
-ENTRY = """Clean a messy email list in one spill (Google Sheets)
+GUIDE = """One formula, a clean mailing list (Google Sheets)
 
-Paste in B2:
+Put this in B2 and let it spill:
 =SORT(UNIQUE(MAP(FILTER(A2:A,A2:A<>""),LAMBDA(x,TRIM(LOWER(x))))))
 
-Example (A2:A6 -> B2:B3):
-" Ana@X.com "  -> ana@x.com
-ana@x.com      -> bob@x.com
+Worked example, A2:A6 in, B2:B3 out:
+" Ana@X.com "  ->  ana@x.com
+ana@x.com      ->  bob@x.com
 bob@x.com
 (blank)
 BOB@x.com
 
-When to use: before a mail merge, when a pasted signup list has duplicates, stray spaces and shouting capitals, and the alternative is an hour of sorting, deduping and retyping by hand.
+Reach for it right before a mail merge, when the signup export is full of repeats, stray spaces and capital letters and the manual tidy-up would eat an hour.
 
-Error checklist:
-- #REF! means cells under B2 are not empty: clear the spill area.
-- Start at A2, not A1, or the header joins the list.
-- Blanks are filtered out; duplicates differing only by case or spaces collapse to one.
-- It cleans, it does not validate: "not-an-email" still passes through, so eyeball the short result.
-- Keep the raw column untouched; edit A and B updates itself.
+Watch out:
+* #REF! = something sits in the spill path; empty B3:B first.
+* Begin at A2 so the header stays out of the list.
+* Rows differing only by case or padding merge into one; blank rows vanish.
+* Cleaning is not checking: a malformed address sails through, so scan the short output.
+* Never edit B by hand; fix column A and the list rebuilds itself instantly.
 """
 
+assert GUIDE.strip() and len(GUIDE) <= 1000, len(GUIDE)
 
-def main():
-    assert 1 <= len(ENTRY) <= LIMIT, f"entry is {len(ENTRY)} chars, gate is {LIMIT}"
-    assert ENTRY.strip(), "entry must not be only white space"
-    try:
-        os.makedirs("/output", exist_ok=True)
-        path = "/output/entry.txt"
-        with open(path, "w", encoding="utf-8") as handle:
-            handle.write(ENTRY)
-    except OSError:
-        with open("entry.txt", "w", encoding="utf-8") as handle:
-            handle.write(ENTRY)
-
-
-if __name__ == "__main__":
-    main()
+target = Path("/output/entry.txt")
+try:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(GUIDE, encoding="utf-8")
+except OSError:
+    Path("entry.txt").write_text(GUIDE, encoding="utf-8")
